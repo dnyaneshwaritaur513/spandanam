@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spandanam – The Health Monitoring System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --surface2: #f7fafc;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --text2: #4a5568;
+    --text3: #718096;
+    --primary: #0891b2;
+    --primary-light: #e0f2fe;
+    --teal: #0d9488;
+    --teal-light: #ccfbf1;
+    --green: #10b981;
+    --green-light: #d1fae5;
+    --yellow: #f59e0b;
+    --yellow-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --sidebar-w: 240px;
+    --topbar-h: 64px;
+    --radius: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+
+  /* ── SCREENS ── */
+  .screen { display:none; min-height:100vh; }
+  .screen.active { display:flex; }
+
+  /* ══════════════ LOGIN ══════════════ */
+  #loginScreen {
+    background: linear-gradient(135deg, #0f172a 0%, #0e7490 50%, #0891b2 100%);
+    align-items:center; justify-content:center; position:relative; overflow:hidden;
+  }
+  #loginScreen::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(13,148,136,0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(8,145,178,0.2) 0%, transparent 50%);
+  }
+  .login-grid {
+    position:absolute; inset:0; opacity:0.04;
+    background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .login-card {
+    background: rgba(255,255,255,0.06); backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.15); border-radius:24px;
+    padding:48px 40px; width:420px; position:relative; z-index:1;
+    animation: slideUp 0.6s ease;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  .login-logo { text-align:center; margin-bottom:32px; }
+  .login-logo img { width:80px; height:80px; object-fit:contain; border-radius:50%; background:rgba(255,255,255,0.1); padding:8px; margin-bottom:12px; }
+  .login-logo h1 { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:#fff; letter-spacing:-0.5px; }
+  .login-logo p { color:rgba(255,255,255,0.6); font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+  .login-divider { width:60px; height:2px; background:linear-gradient(90deg,#0d9488,#0891b2); margin:8px auto 0; border-radius:2px; }
+  .role-tabs { display:flex; gap:8px; margin-bottom:24px; background:rgba(0,0,0,0.2); padding:4px; border-radius:12px; }
+  .role-tab { flex:1; padding:9px; text-align:center; border-radius:9px; cursor:pointer; font-size:13px; font-weight:600; color:rgba(255,255,255,0.5); transition:all .25s; }
+  .role-tab.active { background:rgba(255,255,255,0.15); color:#fff; }
+  .login-field { margin-bottom:16px; }
+  .login-field label { display:block; color:rgba(255,255,255,0.7); font-size:12px; font-weight:600; letter-spacing:0.5px; margin-bottom:8px; }
+  .login-field input {
+    width:100%; padding:12px 16px; border-radius:10px;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+    color:#fff; font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; outline:none;
+    transition:all .2s;
+  }
+  .login-field input::placeholder { color:rgba(255,255,255,0.3); }
+  .login-field input:focus { border-color:rgba(13,148,136,0.8); background:rgba(255,255,255,0.12); }
+  .login-btn {
+    width:100%; padding:14px; border-radius:12px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,#0d9488,#0891b2); color:#fff;
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:700;
+    letter-spacing:0.3px; margin-top:8px; transition:all .25s; box-shadow:0 4px 20px rgba(8,145,178,0.4);
+  }
+  .login-btn:hover { transform:translateY(-1px); box-shadow:0 6px 28px rgba(8,145,178,0.5); }
+  .login-meta { text-align:center; margin-top:20px; color:rgba(255,255,255,0.4); font-size:12px; }
+  .floating-stats {
+    position:absolute; right:60px; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:16px; z-index:1;
+  }
+  .fstat { background:rgba(255,255,255,0.07); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.12);
+    border-radius:16px; padding:16px 20px; min-width:140px; animation:pulse 3s ease-in-out infinite; }
+  .fstat:nth-child(2) { animation-delay:1s; }
+  .fstat:nth-child(3) { animation-delay:2s; }
+  @keyframes pulse { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  .fstat-val { font-size:24px; font-weight:700; color:#fff; }
+  .fstat-label { font-size:11px; color:rgba(255,255,255,0.5); margin-top:2px; text-transform:uppercase; letter-spacing:1px; }
+
+  /* ══════════════ APP SHELL ══════════════ */
+  #appShell { flex-direction:column; }
+  .shell-inner { display:flex; flex:1; }
+
+  /* TOPBAR */
+  .topbar {
+    height:var(--topbar-h); background:var(--surface); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; padding:0 24px; gap:16px; position:sticky; top:0; z-index:100;
+    box-shadow:0 1px 0 var(--border);
+  }
+  .topbar-logo { display:flex; align-items:center; gap:10px; width:var(--sidebar-w); flex-shrink:0; }
+  .topbar-logo img { width:36px; height:36px; object-fit:contain; }
+  .topbar-logo span { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:var(--primary); }
+  .topbar-search { flex:1; max-width:360px; position:relative; }
+  .topbar-search input {
+    width:100%; padding:9px 16px 9px 40px; border-radius:10px; border:1.5px solid var(--border);
+    background:var(--bg); font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px;
+    color:var(--text); outline:none; transition:all .2s;
+  }
+  .topbar-search input:focus { border-color:var(--primary); background:#fff; }
+  .topbar-search i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:13px; }
+  .topbar-actions { margin-left:auto; display:flex; align-items:center; gap:8px; }
+  .icon-btn { width:38px; height:38px; border-radius:10px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text2); font-size:14px; position:relative; transition:all .2s; }
+  .icon-btn:hover { background:var(--primary-light); border-color:var(--primary); color:var(--primary); }
+  .badge { position:absolute; top:-3px; right:-3px; width:16px; height:16px; background:var(--red); border-radius:50%; color:#fff; font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid #fff; }
+  .user-chip { display:flex; align-items:center; gap:10px; padding:6px 12px 6px 6px; border-radius:12px; border:1.5px solid var(--border); background:var(--surface); cursor:pointer; transition:all .2s; }
+  .user-chip:hover { background:var(--bg); }
+  .user-avatar { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--primary),var(--teal)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; }
+  .user-info { line-height:1.2; }
+  .user-name { font-size:13px; font-weight:600; color:var(--text); }
+  .user-role { font-size:11px; color:var(--text3); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:var(--sidebar-w); background:var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:16px 12px; gap:4px; flex-shrink:0;
+  }
+  .nav-item {
+    display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:10px;
+    cursor:pointer; color:var(--text2); font-size:13.5px; font-weight:500; transition:all .2s; text-decoration:none;
+  }
+  .nav-item i { width:18px; text-align:center; font-size:14px; }
+  .nav-item:hover { background:var(--primary-light); color:var(--primary); }
+  .nav-item.active { background:var(--primary); color:#fff; box-shadow:0 4px 12px rgba(8,145,178,0.3); }
+  .nav-section { font-size:10px; font-weight:700; color:var(--text3); letter-spacing:1.5px; text-transform:uppercase; padding:12px 14px 4px; }
+  .nav-spacer { flex:1; }
+  .sidebar-bottom { border-top:1px solid var(--border); padding-top:12px; }
+
+  /* MAIN */
+  .main { flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:20px; }
+
+  /* PAGES */
+  .page { display:none; flex-direction:column; gap:20px; }
+  .page.active { display:flex; }
+
+  /* PAGE HEADER */
+  .page-header { display:flex; align-items:center; justify-content:space-between; }
+  .page-title { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:var(--text); }
+  .page-sub { font-size:13px; color:var(--text3); margin-top:2px; }
+  .btn { padding:9px 18px; border-radius:10px; border:none; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:600; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+  .btn-primary { background:var(--primary); color:#fff; box-shadow:0 2px 8px rgba(8,145,178,0.3); }
+  .btn-primary:hover { background:#0e7490; transform:translateY(-1px); }
+  .btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text2); }
+  .btn-outline:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-light); }
+  .btn-danger { background:var(--red); color:#fff; }
+
+  /* STATS ROW */
+  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .stat-card {
+    background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:16px; position:relative; overflow:hidden; transition:transform .2s;
+  }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+  .stat-card::after { content:''; position:absolute; right:0; top:0; bottom:0; width:3px; border-radius:0 var(--radius) var(--radius) 0; }
+  .stat-card.blue::after { background:var(--primary); }
+  .stat-card.green::after { background:var(--green); }
+  .stat-card.yellow::after { background:var(--yellow); }
+  .stat-card.red::after { background:var(--red); }
+  .stat-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .stat-icon.blue { background:var(--primary-light); color:var(--primary); }
+  .stat-icon.green { background:var(--green-light); color:var(--green); }
+  .stat-icon.yellow { background:var(--yellow-light); color:var(--yellow); }
+  .stat-icon.red { background:var(--red-light); color:var(--red); }
+  .stat-val { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; line-height:1; }
+  .stat-label { font-size:12px; color:var(--text3); margin-top:3px; }
+  .stat-change { font-size:11px; font-weight:600; margin-top:4px; }
+  .stat-change.up { color:var(--red); }
+  .stat-change.down { color:var(--green); }
+
+  /* PATIENT GRID */
+  .patients-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .patient-card {
+    background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow);
+    cursor:pointer; transition:all .25s; border:2px solid transparent; position:relative; overflow:hidden;
+  }
+  .patient-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); border-color:var(--primary); }
+  .patient-card.critical { border-color:var(--red); animation:criticalPulse 2s ease-in-out infinite; }
+  .patient-card.warning { border-color:var(--yellow); }
+  @keyframes criticalPulse { 0%,100%{box-shadow:var(--shadow)} 50%{box-shadow:0 0 0 4px rgba(239,68,68,0.15),var(--shadow)} }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .patient-info h3 { font-size:15px; font-weight:700; color:var(--text); }
+  .patient-meta { font-size:12px; color:var(--text3); margin-top:2px; }
+  .status-badge { padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:0.5px; }
+  .status-normal { background:var(--green-light); color:var(--green); }
+  .status-warning { background:var(--yellow-light); color:#b45309; }
+  .status-critical { background:var(--red-light); color:var(--red); animation:badgePulse 1s ease-in-out infinite; }
+  @keyframes badgePulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .vitals-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .vital { background:var(--bg); border-radius:10px; padding:10px; text-align:center; }
+  .vital-icon { font-size:14px; margin-bottom:4px; }
+  .vital-val { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; line-height:1; }
+  .vital-unit { font-size:10px; color:var(--text3); }
+  .vital-label { font-size:10px; color:var(--text3); margin-top:2px; font-weight:500; }
+  .vital.hr .vital-icon { color:#ef4444; }
+  .vital.spo2 .vital-icon { color:#3b82f6; }
+  .vital.temp .vital-icon { color:#f59e0b; }
+  .vital.alert { background:var(--red-light); }
+  .vital.alert .vital-val { color:var(--red); }
+  .card-footer { margin-top:12px; display:flex; align-items:center; justify-content:space-between; }
+  .last-updated { font-size:11px; color:var(--text3); }
+  .battery-mini { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text3); }
+  .mini-ecg { height:24px; overflow:hidden; margin-top:10px; opacity:0.4; }
+
+  /* SECTION HEADER */
+  .section-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:2px; }
+  .section-title { font-size:15px; font-weight:700; color:var(--text); }
+  .section-actions { display:flex; gap:8px; }
+
+  /* PATIENT DETAIL */
+  .detail-header { background:var(--surface); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); display:flex; align-items:center; gap:24px; }
+  .detail-avatar { width:72px; height:72px; border-radius:20px; background:linear-gradient(135deg,var(--primary),var(--teal)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:28px; font-weight:700; flex-shrink:0; }
+  .detail-name { font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; }
+  .detail-meta { display:flex; gap:16px; margin-top:8px; }
+  .detail-tag { background:var(--bg); border-radius:8px; padding:4px 12px; font-size:12px; font-weight:600; color:var(--text2); }
+  .detail-vitals { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-left:auto; }
+  .dv-card { background:var(--bg); border-radius:12px; padding:16px; text-align:center; min-width:100px; }
+  .dv-val { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; }
+  .dv-val.hr { color:var(--red); }
+  .dv-val.spo2 { color:var(--primary); }
+  .dv-val.temp { color:var(--yellow); }
+  .dv-val.bp { color:var(--teal); }
+  .dv-label { font-size:11px; color:var(--text3); margin-top:4px; font-weight:600; letter-spacing:0.5px; }
+  .charts-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .chart-card { background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .chart-card h4 { font-size:13px; font-weight:700; color:var(--text2); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .chart-card canvas { max-height:140px; }
+  .alert-history { background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .alert-item { display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .alert-item:last-child { border-bottom:none; }
+  .alert-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .alert-dot.red { background:var(--red); box-shadow:0 0 0 3px rgba(239,68,68,0.2); }
+  .alert-dot.yellow { background:var(--yellow); box-shadow:0 0 0 3px rgba(245,158,11,0.2); }
+  .alert-dot.green { background:var(--green); }
+  .alert-text { flex:1; font-size:13px; font-weight:500; }
+  .alert-time { font-size:12px; color:var(--text3); }
+  .detail-bottom-row { display:grid; grid-template-columns:1fr 320px; gap:16px; }
+  .device-info-card { background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .device-info-card h4 { font-size:14px; font-weight:700; margin-bottom:16px; }
+  .device-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px; }
+  .device-row:last-child { border-bottom:none; }
+  .device-label { color:var(--text3); font-weight:500; }
+  .device-val { font-weight:600; }
+  .battery-bar { width:80px; height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+  .battery-fill { height:100%; border-radius:4px; background:var(--green); }
+  .battery-fill.low { background:var(--red); }
+  .battery-fill.mid { background:var(--yellow); }
+
+  /* ALERTS PANEL */
+  .alert-panel-grid { display:grid; grid-template-columns:1fr 320px; gap:20px; }
+  .alerts-list { background:var(--surface); border-radius:var(--radius); padding:0; box-shadow:var(--shadow); overflow:hidden; }
+  .alert-row {
+    display:flex; align-items:center; gap:16px; padding:16px 20px;
+    border-bottom:1px solid var(--border); transition:background .15s; cursor:pointer; position:relative;
+  }
+  .alert-row:last-child { border-bottom:none; }
+  .alert-row:hover { background:var(--bg); }
+  .alert-row.critical { background:rgba(239,68,68,0.04); }
+  .alert-row.critical:hover { background:rgba(239,68,68,0.08); }
+  .alert-severity { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .alert-severity.crit { background:var(--red-light); color:var(--red); }
+  .alert-severity.warn { background:var(--yellow-light); color:var(--yellow); }
+  .alert-severity.info { background:var(--primary-light); color:var(--primary); }
+  .alert-body { flex:1; }
+  .alert-body h4 { font-size:14px; font-weight:700; }
+  .alert-body p { font-size:12px; color:var(--text3); margin-top:2px; }
+  .alert-meta { text-align:right; }
+  .alert-time2 { font-size:12px; color:var(--text3); }
+  .alert-action { margin-top:6px; }
+  .alert-live { width:8px; height:8px; border-radius:50%; background:var(--red); animation:livePulse 1s infinite; position:absolute; right:16px; top:16px; }
+  @keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
+  .alert-stats-col { display:flex; flex-direction:column; gap:16px; }
+  .alert-stat-card { background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  .alert-stat-card h4 { font-size:13px; font-weight:700; color:var(--text2); margin-bottom:16px; }
+  .alert-count-big { font-family:'Space Grotesk',sans-serif; font-size:48px; font-weight:700; line-height:1; }
+  .alert-count-big.red { color:var(--red); }
+  .sound-wave { display:flex; align-items:center; gap:3px; height:32px; margin-top:12px; }
+  .wave-bar { width:4px; border-radius:2px; background:var(--red); animation:waveAnim 0.8s ease-in-out infinite; }
+  .wave-bar:nth-child(2) { animation-delay:.1s; height:60%; }
+  .wave-bar:nth-child(3) { animation-delay:.2s; height:100%; }
+  .wave-bar:nth-child(4) { animation-delay:.3s; height:70%; }
+  .wave-bar:nth-child(5) { animation-delay:.4s; height:40%; }
+  @keyframes waveAnim { 0%,100%{transform:scaleY(0.5)} 50%{transform:scaleY(1)} }
+
+  /* ANALYTICS */
+  .analytics-filters { display:flex; gap:8px; }
+  .filter-btn { padding:7px 16px; border-radius:8px; border:1.5px solid var(--border); background:var(--surface); font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; transition:all .2s; }
+  .filter-btn.active, .filter-btn:hover { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .analytics-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+  .analytics-card { background:var(--surface); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); }
+  .analytics-card.full { grid-column:1/-1; }
+  .analytics-card h4 { font-size:14px; font-weight:700; color:var(--text2); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .analytics-card canvas { max-height:200px; }
+
+  /* DEVICES */
+  .devices-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  .device-card { background:var(--surface); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); transition:transform .2s; }
+  .device-card:hover { transform:translateY(-2px); }
+  .device-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .device-icon-wrap { width:44px; height:44px; border-radius:12px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--primary); }
+  .online-dot { width:10px; height:10px; border-radius:50%; }
+  .online-dot.online { background:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,0.2); }
+  .online-dot.offline { background:var(--text3); }
+  .device-name { font-size:15px; font-weight:700; }
+  .device-id { font-size:12px; color:var(--text3); margin-top:2px; }
+  .device-details { display:flex; flex-direction:column; gap:10px; }
+  .device-detail-row { display:flex; align-items:center; justify-content:space-between; font-size:13px; }
+  .device-detail-row span:first-child { color:var(--text3); font-weight:500; }
+  .battery-indicator { display:flex; align-items:center; gap:8px; }
+  .bat-track { width:60px; height:7px; background:var(--border); border-radius:4px; overflow:hidden; }
+  .bat-fill { height:100%; border-radius:4px; }
+  .bat-fill.high { background:var(--green); }
+  .bat-fill.mid { background:var(--yellow); }
+  .bat-fill.low { background:var(--red); }
+
+  /* ADMIN */
+  .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .admin-card { background:var(--surface); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); }
+  .admin-card h3 { font-size:16px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .admin-card h3 i { width:30px; height:30px; background:var(--primary-light); color:var(--primary); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:11px; font-weight:700; color:var(--text3); letter-spacing:0.5px; text-transform:uppercase; padding:8px 12px; background:var(--bg); }
+  td { padding:10px 12px; font-size:13px; border-bottom:1px solid var(--border); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--bg); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .form-field label { display:block; font-size:12px; font-weight:600; color:var(--text2); margin-bottom:6px; }
+  .form-field input, .form-field select {
+    width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border);
+    font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; color:var(--text); outline:none; background:var(--surface); transition:all .2s;
+  }
+  .form-field input:focus, .form-field select:focus { border-color:var(--primary); }
+
+  /* MOBILE VIEW */
+  .mobile-preview { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; align-items:start; }
+  .phone-frame {
+    background:var(--surface); border-radius:24px; overflow:hidden; box-shadow:var(--shadow-lg);
+    border:3px solid var(--border); position:relative;
+  }
+  .phone-notch { height:24px; background:#1a202c; display:flex; justify-content:center; align-items:flex-end; padding-bottom:4px; }
+  .phone-notch-cut { width:100px; height:16px; background:#0a0f1a; border-radius:0 0 10px 10px; }
+  .phone-screen { padding:16px; background:var(--bg); min-height:500px; }
+  .mob-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .mob-title { font-size:18px; font-weight:700; }
+  .mob-patient-card { background:var(--surface); border-radius:12px; padding:14px; margin-bottom:10px; box-shadow:var(--shadow); }
+  .mob-vital-row { display:flex; gap:8px; margin-top:8px; }
+  .mob-vital { flex:1; background:var(--bg); border-radius:8px; padding:8px; text-align:center; }
+  .mob-vital-val { font-size:16px; font-weight:700; }
+  .mob-vital-label { font-size:9px; color:var(--text3); }
+  .mob-alert-card { background:var(--red-light); border-radius:10px; padding:12px; margin-bottom:8px; border-left:3px solid var(--red); }
+  .mob-alert-title { font-size:13px; font-weight:700; color:var(--red); }
+  .mob-alert-sub { font-size:11px; color:var(--text3); margin-top:2px; }
+  .mob-status-list { display:flex; flex-direction:column; gap:8px; }
+  .mob-status-item { background:var(--surface); border-radius:10px; padding:12px; display:flex; align-items:center; justify-content:space-between; box-shadow:var(--shadow); }
+  .mob-status-name { font-size:13px; font-weight:600; }
+  .mob-status-val { font-size:11px; color:var(--text3); }
+  .mob-status-dot { width:10px; height:10px; border-radius:50%; }
+
+  /* WORKFLOW */
+  .workflow-banner { background:linear-gradient(135deg,#0f172a,#0e7490); border-radius:var(--radius); padding:32px; color:#fff; }
+  .workflow-banner h3 { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin-bottom:24px; display:flex; align-items:center; gap:10px; }
+  .workflow-steps { display:flex; align-items:center; gap:0; }
+  .wf-step { display:flex; flex-direction:column; align-items:center; gap:10px; flex:1; text-align:center; }
+  .wf-icon { width:52px; height:52px; border-radius:14px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .wf-label { font-size:12px; font-weight:600; opacity:0.8; }
+  .wf-sub { font-size:10px; opacity:0.5; }
+  .wf-arrow { font-size:20px; opacity:0.4; padding:0 8px; margin-bottom:20px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--text3); }
+
+  /* RESPONSIVE */
+  @media(max-width:1200px) { .stats-row { grid-template-columns:repeat(2,1fr); } .charts-grid { grid-template-columns:1fr 1fr; } }
+  @media(max-width:900px) { .sidebar { display:none; } .detail-vitals { grid-template-columns:repeat(2,1fr); } .detail-bottom-row { grid-template-columns:1fr; } .alert-panel-grid { grid-template-columns:1fr; } .analytics-grid { grid-template-columns:1fr; } .analytics-card.full { grid-column:auto; } }
+  @media(max-width:600px) { .stats-row { grid-template-columns:1fr; } .patients-grid { grid-template-columns:1fr; } .mobile-preview { grid-template-columns:1fr; } .charts-grid { grid-template-columns:1fr; } .admin-grid { grid-template-columns:1fr; } }
+
+  /* toast */
+  .toast { position:fixed; bottom:24px; right:24px; background:#1a202c; color:#fff; padding:12px 20px; border-radius:12px; font-size:13px; font-weight:600; z-index:9999; animation:toastIn .3s ease; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-lg); }
+  @keyframes toastIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .tab-label { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:16px; color:var(--text3); }
+  .tab-label span { background:var(--primary); color:#fff; padding:2px 8px; border-radius:4px; font-size:10px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <img id="logoImg" src="/mnt/user-data/uploads/Gemini_Generated_Image_j6ovl6j6ovl6j6ov.png" alt="Spandanam Logo" onerror="this.style.display='none'">
+      <h1>Spandanam</h1>
+      <p>The Health Monitoring System</p>
+      <div class="login-divider"></div>
+    </div>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="selectRole(this,'Doctor')"><i class="fa-solid fa-user-doctor"></i> Doctor</div>
+      <div class="role-tab" onclick="selectRole(this,'Nurse')"><i class="fa-solid fa-user-nurse"></i> Nurse</div>
+      <div class="role-tab" onclick="selectRole(this,'Admin')"><i class="fa-solid fa-shield-halved"></i> Admin</div>
+    </div>
+    <div class="login-field">
+      <label>EMAIL ADDRESS</label>
+      <input type="email" placeholder="doctor@hospital.com" value="dr.sharma@citycare.in">
+    </div>
+    <div class="login-field">
+      <label>PASSWORD</label>
+      <input type="password" placeholder="••••••••" value="••••••••">
+    </div>
+    <button class="login-btn" onclick="goToApp()">
+      <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+    </button>
+    <div class="login-meta">Secured · HIPAA Compliant · v3.2.1</div>
+  </div>
+  <div class="floating-stats">
+    <div class="fstat"><div class="fstat-val">24</div><div class="fstat-label">Active Patients</div></div>
+    <div class="fstat"><div class="fstat-val" style="color:#10b981">98%</div><div class="fstat-label">Devices Online</div></div>
+    <div class="fstat"><div class="fstat-val" style="color:#ef4444">3</div><div class="fstat-label">Active Alerts</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ APP SHELL ══════════════════ -->
+<div id="appShell" class="screen">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <img src="/mnt/user-data/uploads/Gemini_Generated_Image_j6ovl6j6ovl6j6ov.png" alt="Logo" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><circle cx=%2220%22 cy=%2220%22 r=%2220%22 fill=%22%230891b2%22/><text x=%2250%%22 y=%2255%%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2218%22>S</text></svg>'">
+      <span>Spandanam</span>
+    </div>
+    <div class="topbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search patients, IDs, beds...">
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" title="Notifications" onclick="navTo('alerts')"><i class="fa-solid fa-bell"></i><span class="badge">3</span></div>
+      <div class="icon-btn" title="Messages"><i class="fa-solid fa-message"></i></div>
+      <div class="icon-btn" title="Settings"><i class="fa-solid fa-gear"></i></div>
+      <div class="user-chip">
+        <div class="user-avatar">DS</div>
+        <div class="user-info">
+          <div class="user-name">Dr. Sharma</div>
+          <div class="user-role">Cardiologist</div>
+        </div>
+        <i class="fa-solid fa-chevron-down" style="font-size:10px;color:var(--text3);margin-left:4px"></i>
+      </div>
+    </div>
+  </div>
+  <div class="shell-inner">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="navTo('dashboard')"><i class="fa-solid fa-chart-line"></i> Dashboard</div>
+      <div class="nav-item" onclick="navTo('patients')"><i class="fa-solid fa-bed-pulse"></i> Patients</div>
+      <div class="nav-item" onclick="navTo('alerts')"><i class="fa-solid fa-triangle-exclamation"></i> Alerts <span style="margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700">3</span></div>
+      <div class="nav-section">Analytics</div>
+      <div class="nav-item" onclick="navTo('analytics')"><i class="fa-solid fa-chart-bar"></i> Analytics</div>
+      <div class="nav-item" onclick="navTo('devices')"><i class="fa-solid fa-microchip"></i> Devices</div>
+      <div class="nav-section">Admin</div>
+      <div class="nav-item" onclick="navTo('admin')"><i class="fa-solid fa-users-gear"></i> Admin Panel</div>
+      <div class="nav-item" onclick="navTo('mobile')"><i class="fa-solid fa-mobile-screen"></i> Mobile View</div>
+      <div class="nav-spacer"></div>
+      <div class="sidebar-bottom">
+        <div class="nav-item" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</div>
+      </div>
+    </div>
+    <!-- MAIN CONTENT -->
+    <div class="main" id="mainContent">
+
+      <!-- ── DASHBOARD PAGE ── -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div><div class="page-title">Patient Monitor</div><div class="page-sub">Real-time vitals · Wednesday, 18 March 2026 · ICU Ward A</div></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline"><i class="fa-solid fa-filter"></i> Filter</button>
+            <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Patient</button>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-bed-pulse"></i></div><div><div class="stat-val">24</div><div class="stat-label">Total Patients</div><div class="stat-change">Ward A &amp; B</div></div></div>
+          <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><div class="stat-val">18</div><div class="stat-label">Normal Status</div><div class="stat-change down">↓ 2 from yesterday</div></div></div>
+          <div class="stat-card yellow"><div class="stat-icon yellow"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="stat-val">3</div><div class="stat-label">Warning</div><div class="stat-change up">↑ 1 this hour</div></div></div>
+          <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-heart-crack"></i></div><div><div class="stat-val">3</div><div class="stat-label">Critical</div><div class="stat-change up">↑ 1 from 2hr ago</div></div></div>
+        </div>
+        <!-- Patient Grid -->
+        <div class="section-hdr">
+          <div class="section-title">Patient Cards</div>
+          <div class="section-actions">
+            <button class="filter-btn active">All (24)</button>
+            <button class="filter-btn">Critical (3)</button>
+            <button class="filter-btn">Warning (3)</button>
+            <button class="filter-btn">Normal (18)</button>
+          </div>
+        </div>
+        <div class="patients-grid" id="patientGrid"></div>
+      </div>
+
+      <!-- ── PATIENT DETAIL PAGE ── -->
+      <div id="page-patients" class="page">
+        <div class="page-header">
+          <div>
+            <button class="btn btn-outline" onclick="navTo('dashboard')" style="margin-bottom:8px"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="page-title">Patient Detail</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline"><i class="fa-solid fa-print"></i> Report</button>
+            <button class="btn btn-primary"><i class="fa-solid fa-notes-medical"></i> Add Note</button>
+          </div>
+        </div>
+        <div class="detail-header">
+          <div class="detail-avatar">RK</div>
+          <div>
+            <div class="detail-name">Rahul Kumar</div>
+            <div class="detail-meta">
+              <span class="detail-tag"><i class="fa-solid fa-id-card"></i> PID-0042</span>
+              <span class="detail-tag"><i class="fa-solid fa-bed"></i> Bed 12-A</span>
+              <span class="detail-tag"><i class="fa-solid fa-user-doctor"></i> Dr. Sharma</span>
+              <span class="detail-tag" style="color:#64748b">48 yrs · Male</span>
+            </div>
+          </div>
+          <div class="detail-vitals">
+            <div class="dv-card"><div class="dv-val hr">118</div><div class="dv-label">❤️ HR bpm</div></div>
+            <div class="dv-card"><div class="dv-val spo2">94%</div><div class="dv-label">🫁 SpO₂</div></div>
+            <div class="dv-card"><div class="dv-val temp">38.9°</div><div class="dv-label">🌡 Temp</div></div>
+            <div class="dv-card"><div class="dv-val bp">138/88</div><div class="dv-label">💉 BP mmHg</div></div>
+          </div>
+          <span class="status-badge status-critical" style="margin-left:16px">CRITICAL</span>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card"><h4 style="color:var(--red)"><i class="fa-solid fa-heart-pulse"></i> Heart Rate (bpm)</h4><canvas id="hrChart"></canvas></div>
+          <div class="chart-card"><h4 style="color:var(--primary)"><i class="fa-solid fa-lungs"></i> SpO₂ (%)</h4><canvas id="spo2Chart"></canvas></div>
+          <div class="chart-card"><h4 style="color:var(--yellow)"><i class="fa-solid fa-temperature-half"></i> Temperature (°C)</h4><canvas id="tempChart"></canvas></div>
+        </div>
+        <div class="detail-bottom-row">
+          <div class="alert-history">
+            <div class="section-hdr" style="margin-bottom:12px"><div class="section-title">Alert History</div><span style="font-size:12px;color:var(--text3)">Last 24 hours</span></div>
+            <div class="alert-item"><div class="alert-dot red"></div><div class="alert-text"><b>High Heart Rate</b> — 118 bpm exceeded threshold (100 bpm)</div><div class="alert-time">14:32</div></div>
+            <div class="alert-item"><div class="alert-dot yellow"></div><div class="alert-text"><b>Low SpO₂</b> — Dropped to 94% (normal ≥ 95%)</div><div class="alert-time">13:58</div></div>
+            <div class="alert-item"><div class="alert-dot red"></div><div class="alert-text"><b>High Temperature</b> — 38.9°C (fever threshold 38.5°C)</div><div class="alert-time">13:45</div></div>
+            <div class="alert-item"><div class="alert-dot yellow"></div><div class="alert-text"><b>BP Elevated</b> — 138/88 mmHg</div><div class="alert-time">12:10</div></div>
+            <div class="alert-item"><div class="alert-dot green"></div><div class="alert-text"><b>Resolved</b> — Vitals normalized after medication</div><div class="alert-time">10:30</div></div>
+          </div>
+          <div class="device-info-card">
+            <h4><i class="fa-solid fa-microchip" style="color:var(--primary);margin-right:8px"></i>Wearable Device</h4>
+            <div class="device-row"><span class="device-label">Device ID</span><span class="device-val">SPD-W-0042</span></div>
+            <div class="device-row"><span class="device-label">Status</span><span class="device-val" style="color:var(--green)">● Online</span></div>
+            <div class="device-row"><span class="device-label">Battery</span>
+              <div class="battery-indicator"><div class="battery-bar"><div class="battery-fill mid" style="width:45%"></div></div><span style="font-size:12px;font-weight:600">45%</span></div>
+            </div>
+            <div class="device-row"><span class="device-label">Last Sync</span><span class="device-val">2 sec ago</span></div>
+            <div class="device-row"><span class="device-label">Signal</span><span class="device-val" style="color:var(--green)">Strong</span></div>
+            <div class="device-row"><span class="device-label">Firmware</span><span class="device-val">v2.3.1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALERTS PAGE ── -->
+      <div id="page-alerts" class="page">
+        <div class="page-header">
+          <div><div class="page-title">Alerts & Emergency</div><div class="page-sub">3 active critical alerts · Last updated just now</div></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-outline"><i class="fa-solid fa-volume-xmark"></i> Mute All</button>
+            <button class="btn btn-danger"><i class="fa-solid fa-siren-on"></i> Emergency Mode</button>
+          </div>
+        </div>
+        <div class="alert-panel-grid">
+          <div>
+            <div class="tab-label"><span>LIVE</span> Active Alerts</div>
+            <div class="alerts-list">
+              <div class="alert-row critical">
+                <div class="alert-live"></div>
+                <div class="alert-severity crit"><i class="fa-solid fa-heart-crack"></i></div>
+                <div class="alert-body"><h4>Rahul Kumar — High Heart Rate</h4><p>Bed 12-A · PID-0042 · 118 bpm (Threshold: 100 bpm)</p></div>
+                <div class="alert-meta"><div class="alert-time2">2 min ago</div><div class="alert-action"><button class="btn btn-primary" style="padding:5px 12px;font-size:11px" onclick="navTo('patients')">View</button></div></div>
+              </div>
+              <div class="alert-row critical">
+                <div class="alert-live"></div>
+                <div class="alert-severity crit"><i class="fa-solid fa-lungs"></i></div>
+                <div class="alert-body"><h4>Priya Menon — Critical SpO₂</h4><p>Bed 07-B · PID-0031 · SpO₂ at 88% (Critical: &lt;90%)</p></div>
+                <div class="alert-meta"><div class="alert-time2">5 min ago</div><div class="alert-action"><button class="btn btn-primary" style="padding:5px 12px;font-size:11px">View</button></div></div>
+              </div>
+              <div class="alert-row critical">
+                <div class="alert-live"></div>
+                <div class="alert-severity crit"><i class="fa-solid fa-person-falling"></i></div>
+                <div class="alert-body"><h4>Anil Desai — Fall Detected</h4><p>Bed 03-A · PID-0019 · Motion sensor triggered</p></div>
+                <div class="alert-meta"><div class="alert-time2">8 min ago</div><div class="alert-action"><button class="btn btn-primary" style="padding:5px 12px;font-size:11px">View</button></div></div>
+              </div>
+              <div class="alert-row">
+                <div class="alert-severity warn"><i class="fa-solid fa-temperature-high"></i></div>
+                <div class="alert-body"><h4>Sunita Rao — High Temperature</h4><p>Bed 15-C · PID-0058 · 38.9°C (Warning: &gt;38.5°C)</p></div>
+                <div class="alert-meta"><div class="alert-time2">22 min ago</div><div class="alert-action"><button class="btn btn-outline" style="padding:5px 12px;font-size:11px">Ack</button></div></div>
+              </div>
+              <div class="alert-row">
+                <div class="alert-severity warn"><i class="fa-solid fa-battery-quarter"></i></div>
+                <div class="alert-body"><h4>Device SPD-W-0007 — Low Battery</h4><p>Assigned to Vikram Nair · Bed 09-A · 12% remaining</p></div>
+                <div class="alert-meta"><div class="alert-time2">45 min ago</div><div class="alert-action"><button class="btn btn-outline" style="padding:5px 12px;font-size:11px">Ack</button></div></div>
+              </div>
+              <div class="alert-row">
+                <div class="alert-severity info"><i class="fa-solid fa-wifi-slash"></i></div>
+                <div class="alert-body"><h4>Device SPD-W-0022 — Offline</h4><p>Assigned to Meena Shah · Bed 02-B · Last seen 1hr ago</p></div>
+                <div class="alert-meta"><div class="alert-time2">1 hr ago</div><div class="alert-action"><button class="btn btn-outline" style="padding:5px 12px;font-size:11px">Ack</button></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="alert-stats-col">
+            <div class="alert-stat-card">
+              <h4>Critical Alerts</h4>
+              <div class="alert-count-big red">3</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:4px">Requires immediate attention</div>
+              <div class="sound-wave" style="margin-top:16px">
+                <div class="wave-bar" style="height:30%"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <span style="font-size:11px;color:var(--red);font-weight:700;margin-left:8px">ALARM ACTIVE</span>
+              </div>
+            </div>
+            <div class="alert-stat-card">
+              <h4>Alert Summary</h4>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px"><span style="color:var(--red);font-weight:600">● Critical</span><span style="font-weight:700">3</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px"><span style="color:var(--yellow);font-weight:600">● Warning</span><span style="font-weight:700">2</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px"><span style="color:var(--primary);font-weight:600">● Info</span><span style="font-weight:700">1</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px"><span style="color:var(--green);font-weight:600">● Resolved Today</span><span style="font-weight:700">14</span></div>
+              </div>
+            </div>
+            <div class="alert-stat-card">
+              <h4>Response Times</h4>
+              <canvas id="responseChart" style="max-height:120px"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ANALYTICS PAGE ── -->
+      <div id="page-analytics" class="page">
+        <div class="page-header">
+          <div><div class="page-title">Analytics Dashboard</div><div class="page-sub">Trends across all patients</div></div>
+          <div class="analytics-filters">
+            <button class="filter-btn active" onclick="setFilter(this)">1 Hour</button>
+            <button class="filter-btn" onclick="setFilter(this)">24 Hours</button>
+            <button class="filter-btn" onclick="setFilter(this)">7 Days</button>
+            <button class="filter-btn" onclick="setFilter(this)">30 Days</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-heart-pulse"></i></div><div><div class="stat-val">76</div><div class="stat-label">Avg. Heart Rate</div><div class="stat-change">Ward Average</div></div></div>
+          <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-lungs"></i></div><div><div class="stat-val">97.2%</div><div class="stat-label">Avg. SpO₂</div><div class="stat-change down">Normal range</div></div></div>
+          <div class="stat-card yellow"><div class="stat-icon yellow"><i class="fa-solid fa-temperature-half"></i></div><div><div class="stat-val">37.1°</div><div class="stat-label">Avg. Temp</div><div class="stat-change">Stable</div></div></div>
+          <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-bell"></i></div><div><div class="stat-val">20</div><div class="stat-label">Alerts Today</div><div class="stat-change up">↑ 5 vs yesterday</div></div></div>
+        </div>
+        <div class="analytics-grid">
+          <div class="analytics-card full"><h4><i class="fa-solid fa-chart-line" style="color:var(--red)"></i> Heart Rate Trends – All Patients</h4><canvas id="analyticsHR" style="max-height:180px"></canvas></div>
+          <div class="analytics-card"><h4><i class="fa-solid fa-chart-area" style="color:var(--primary)"></i> SpO₂ Distribution</h4><canvas id="analyticsSPO2"></canvas></div>
+          <div class="analytics-card"><h4><i class="fa-solid fa-chart-pie" style="color:var(--teal)"></i> Patient Status Breakdown</h4><canvas id="analyticsStatus"></canvas></div>
+          <div class="analytics-card full"><h4><i class="fa-solid fa-chart-column" style="color:var(--yellow)"></i> Alerts by Hour</h4><canvas id="analyticsAlerts" style="max-height:150px"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ── DEVICES PAGE ── -->
+      <div id="page-devices" class="page">
+        <div class="page-header">
+          <div><div class="page-title">Device Monitoring</div><div class="page-sub">24 wearables connected · 23 online · 1 offline</div></div>
+          <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Register Device</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card blue"><div class="stat-icon blue"><i class="fa-solid fa-microchip"></i></div><div><div class="stat-val">24</div><div class="stat-label">Total Devices</div></div></div>
+          <div class="stat-card green"><div class="stat-icon green"><i class="fa-solid fa-wifi"></i></div><div><div class="stat-val">23</div><div class="stat-label">Online</div></div></div>
+          <div class="stat-card red"><div class="stat-icon red"><i class="fa-solid fa-wifi-slash"></i></div><div><div class="stat-val">1</div><div class="stat-label">Offline</div></div></div>
+          <div class="stat-card yellow"><div class="stat-icon yellow"><i class="fa-solid fa-battery-quarter"></i></div><div><div class="stat-val">3</div><div class="stat-label">Low Battery</div></div></div>
+        </div>
+        <div class="devices-grid" id="devicesGrid"></div>
+      </div>
+
+      <!-- ── ADMIN PAGE ── -->
+      <div id="page-admin" class="page">
+        <div class="page-header">
+          <div><div class="page-title">Admin Panel</div><div class="page-sub">Manage patients, devices and staff</div></div>
+        </div>
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h3><i class="fa-solid fa-user-plus"></i> Add New Patient</h3>
+            <div class="form-row">
+              <div class="form-field"><label>Full Name</label><input type="text" placeholder="Patient Full Name"></div>
+              <div class="form-field"><label>Age</label><input type="number" placeholder="Age"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Bed Number</label><input type="text" placeholder="e.g. 12-A"></div>
+              <div class="form-field"><label>Ward</label><select><option>ICU Ward A</option><option>ICU Ward B</option><option>General Ward</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Assign Doctor</label><select><option>Dr. Sharma</option><option>Dr. Patel</option><option>Dr. Rao</option></select></div>
+              <div class="form-field"><label>Device ID</label><input type="text" placeholder="SPD-W-XXXX"></div>
+            </div>
+            <button class="btn btn-primary" onclick="showToast('✅ Patient added successfully')"><i class="fa-solid fa-check"></i> Add Patient</button>
+          </div>
+          <div class="admin-card">
+            <h3><i class="fa-solid fa-users"></i> Staff Management</h3>
+            <table>
+              <tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr>
+              <tr><td>Dr. Sharma</td><td>Doctor</td><td><span style="color:var(--green);font-weight:600">● Active</span></td><td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px">Edit</button></td></tr>
+              <tr><td>Nurse Priya</td><td>Nurse</td><td><span style="color:var(--green);font-weight:600">● Active</span></td><td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px">Edit</button></td></tr>
+              <tr><td>Dr. Patel</td><td>Doctor</td><td><span style="color:var(--yellow);font-weight:600">● Away</span></td><td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px">Edit</button></td></tr>
+              <tr><td>Nurse Anjali</td><td>Nurse</td><td><span style="color:var(--green);font-weight:600">● Active</span></td><td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px">Edit</button></td></tr>
+              <tr><td>Admin Vikram</td><td>Admin</td><td><span style="color:var(--green);font-weight:600">● Active</span></td><td><button class="btn btn-outline" style="padding:3px 10px;font-size:11px">Edit</button></td></tr>
+            </table>
+            <button class="btn btn-outline" style="margin-top:12px" onclick="showToast('➕ Invite sent!')"><i class="fa-solid fa-user-plus"></i> Invite User</button>
+          </div>
+          <div class="admin-card">
+            <h3><i class="fa-solid fa-microchip"></i> Device Assignment</h3>
+            <table>
+              <tr><th>Device</th><th>Patient</th><th>Battery</th><th>Status</th></tr>
+              <tr><td>SPD-W-0042</td><td>Rahul Kumar</td><td>45%</td><td><span style="color:var(--green);font-weight:600">Online</span></td></tr>
+              <tr><td>SPD-W-0031</td><td>Priya Menon</td><td>82%</td><td><span style="color:var(--green);font-weight:600">Online</span></td></tr>
+              <tr><td>SPD-W-0019</td><td>Anil Desai</td><td>67%</td><td><span style="color:var(--green);font-weight:600">Online</span></td></tr>
+              <tr><td>SPD-W-0022</td><td>Meena Shah</td><td>5%</td><td><span style="color:var(--red);font-weight:600">Offline</span></td></tr>
+              <tr><td>SPD-W-0007</td><td>Vikram Nair</td><td>12%</td><td><span style="color:var(--yellow);font-weight:600">Low Bat</span></td></tr>
+            </table>
+          </div>
+          <div class="admin-card">
+            <h3><i class="fa-solid fa-shield-halved"></i> System Settings</h3>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="device-row"><span class="device-label">Alert Threshold – HR</span><input type="number" value="100" style="width:70px;padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px"> bpm</div>
+              <div class="device-row"><span class="device-label">Alert Threshold – SpO₂</span><input type="number" value="90" style="width:70px;padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px"> %</div>
+              <div class="device-row"><span class="device-label">Alert Threshold – Temp</span><input type="number" value="38.5" style="width:70px;padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px"> °C</div>
+              <div class="device-row"><span class="device-label">Data Sync Interval</span>
+                <select style="padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:13px"><option>2 seconds</option><option>5 seconds</option><option>10 seconds</option></select>
+              </div>
+              <div class="device-row"><span class="device-label">Alarm Sound</span>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked> Enabled</label>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:16px" onclick="showToast('⚙️ Settings saved')"><i class="fa-solid fa-save"></i> Save Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MOBILE PAGE ── -->
+      <div id="page-mobile" class="page">
+        <div class="page-header">
+          <div><div class="page-title">Mobile App Preview</div><div class="page-sub">Responsive companion app for hospital staff</div></div>
+        </div>
+        <!-- Workflow Banner -->
+        <div class="workflow-banner">
+          <h3><i class="fa-solid fa-diagram-project"></i> System Architecture Flow</h3>
+          <div class="workflow-steps">
+            <div class="wf-step"><div class="wf-icon">⌚</div><div class="wf-label">Wearable IoT</div><div class="wf-sub">SpO₂, HR, Temp</div></div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><div class="wf-icon"><i class="fa-brands fa-bluetooth" style="color:#60b8fa"></i></div><div class="wf-label">BLE Gateway</div><div class="wf-sub">BLE / Wi-Fi</div></div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><div class="wf-icon">📱</div><div class="wf-label">Mobile Bridge</div><div class="wf-sub">Android / iOS</div></div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><div class="wf-icon">☁️</div><div class="wf-label">Cloud Server</div><div class="wf-sub">MQTT / REST</div></div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><div class="wf-icon">🖥️</div><div class="wf-label">Dashboard</div><div class="wf-sub">Real-time UI</div></div>
+            <div class="wf-arrow">→</div>
+            <div class="wf-step"><div class="wf-icon">🚨</div><div class="wf-label">Alerts</div><div class="wf-sub">Push / SMS / Sound</div></div>
+          </div>
+        </div>
+        <div class="mobile-preview">
+          <!-- Phone 1: Dashboard -->
+          <div class="phone-frame">
+            <div class="phone-notch"><div class="phone-notch-cut"></div></div>
+            <div class="phone-screen">
+              <div class="mob-header">
+                <div class="mob-title">Patients</div>
+                <div style="width:32px;height:32px;border-radius:8px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px"><i class="fa-solid fa-bell"></i></div>
+              </div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px;font-weight:600">WARD A · 8 Patients</div>
+              <div class="mob-patient-card">
+                <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Rahul Kumar</b><span class="status-badge status-critical" style="font-size:10px">CRITICAL</span></div>
+                <div style="font-size:11px;color:var(--text3)">Bed 12-A · PID-0042</div>
+                <div class="mob-vital-row">
+                  <div class="mob-vital"><div class="mob-vital-val" style="color:var(--red)">118</div><div class="mob-vital-label">HR</div></div>
+                  <div class="mob-vital"><div class="mob-vital-val" style="color:var(--primary)">94%</div><div class="mob-vital-label">SpO₂</div></div>
+                  <div class="mob-vital"><div class="mob-vital-val" style="color:var(--yellow)">38.9°</div><div class="mob-vital-label">Temp</div></div>
+                </div>
+              </div>
+              <div class="mob-patient-card">
+                <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Priya Menon</b><span class="status-badge status-warning" style="font-size:10px">WARNING</span></div>
+                <div style="font-size:11px;color:var(--text3)">Bed 07-B · PID-0031</div>
+                <div class="mob-vital-row">
+                  <div class="mob-vital"><div class="mob-vital-val">84</div><div class="mob-vital-label">HR</div></div>
+                  <div class="mob-vital"><div class="mob-vital-val" style="color:var(--red)">91%</div><div class="mob-vital-label">SpO₂</div></div>
+                  <div class="mob-vital"><div class="mob-vital-val">37.2°</div><div class="mob-vital-label">Temp</div></div>
+                </div>
+              </div>
+              <div class="mob-patient-card">
+                <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Meena Shah</b><span class="status-badge status-normal" style="font-size:10px">NORMAL</span></div>
+                <div style="font-size:11px;color:var(--text3)">Bed 02-B · PID-0011</div>
+                <div class="mob-vital-row">
+                  <div class="mob-vital"><div class="mob-vital-val">72</div><div class="mob-vital-label">HR</div></div>
+                  <div class="mob-vital"><div class="mob-vital-val">98%</div><div class="mob-vital-label">SpO₂</div></div>
+                  <div class="mob-vital"><div class="mob-vital-val">36.8°</div><div class="mob-vital-label">Temp</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Phone 2: Alerts -->
+          <div class="phone-frame">
+            <div class="phone-notch"><div class="phone-notch-cut"></div></div>
+            <div class="phone-screen">
+              <div class="mob-header">
+                <div class="mob-title">🚨 Alerts</div>
+                <span style="background:var(--red);color:#fff;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700">3</span>
+              </div>
+              <div class="mob-alert-card">
+                <div class="mob-alert-title">❤️ High Heart Rate</div>
+                <div class="mob-alert-sub">Rahul Kumar · Bed 12-A · 118 bpm</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:4px">2 minutes ago</div>
+              </div>
+              <div class="mob-alert-card">
+                <div class="mob-alert-title">🫁 Critical SpO₂</div>
+                <div class="mob-alert-sub">Priya Menon · Bed 07-B · 88%</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:4px">5 minutes ago</div>
+              </div>
+              <div class="mob-alert-card">
+                <div class="mob-alert-title">⚠️ Fall Detected</div>
+                <div class="mob-alert-sub">Anil Desai · Bed 03-A</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:4px">8 minutes ago</div>
+              </div>
+              <div style="background:var(--yellow-light);border-radius:10px;padding:12px;margin-bottom:8px;border-left:3px solid var(--yellow)">
+                <div style="font-size:13px;font-weight:700;color:#b45309">🌡 High Temperature</div>
+                <div style="font-size:11px;color:var(--text3)">Sunita Rao · 38.9°C</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:4px">22 minutes ago</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-danger" style="flex:1;padding:10px;font-size:12px">Respond</button>
+                <button class="btn btn-outline" style="flex:1;padding:10px;font-size:12px">Mute</button>
+              </div>
+            </div>
+          </div>
+          <!-- Phone 3: Quick Status -->
+          <div class="phone-frame">
+            <div class="phone-notch"><div class="phone-notch-cut"></div></div>
+            <div class="phone-screen">
+              <div class="mob-header">
+                <div class="mob-title">Ward Status</div>
+                <div style="font-size:11px;color:var(--text3)">All Wards</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+                <div style="background:var(--red-light);border-radius:10px;padding:12px;text-align:center">
+                  <div style="font-size:24px;font-weight:700;color:var(--red)">3</div>
+                  <div style="font-size:10px;color:var(--text3);font-weight:600">CRITICAL</div>
+                </div>
+                <div style="background:var(--yellow-light);border-radius:10px;padding:12px;text-align:center">
+                  <div style="font-size:24px;font-weight:700;color:var(--yellow)">3</div>
+                  <div style="font-size:10px;color:var(--text3);font-weight:600">WARNING</div>
+                </div>
+                <div style="background:var(--green-light);border-radius:10px;padding:12px;text-align:center">
+                  <div style="font-size:24px;font-weight:700;color:var(--green)">18</div>
+                  <div style="font-size:10px;color:var(--text3);font-weight:600">NORMAL</div>
+                </div>
+                <div style="background:var(--primary-light);border-radius:10px;padding:12px;text-align:center">
+                  <div style="font-size:24px;font-weight:700;color:var(--primary)">24</div>
+                  <div style="font-size:10px;color:var(--text3);font-weight:600">TOTAL</div>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--text3);font-weight:700;margin-bottom:8px;letter-spacing:1px">DEVICE STATUS</div>
+              <div class="mob-status-list">
+                <div class="mob-status-item"><div><div class="mob-status-name">SPD-W-0042</div><div class="mob-status-val">Rahul Kumar</div></div><div class="mob-status-dot" style="background:var(--green)"></div></div>
+                <div class="mob-status-item"><div><div class="mob-status-name">SPD-W-0031</div><div class="mob-status-val">Priya Menon</div></div><div class="mob-status-dot" style="background:var(--green)"></div></div>
+                <div class="mob-status-item"><div><div class="mob-status-name">SPD-W-0022</div><div class="mob-status-val">Meena Shah</div></div><div class="mob-status-dot" style="background:var(--red)"></div></div>
+                <div class="mob-status-item"><div><div class="mob-status-name">SPD-W-0007</div><div class="mob-status-val">Vikram Nair</div></div><div class="mob-status-dot" style="background:var(--yellow)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end main -->
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const patients = [
+  { id:'PID-0042', name:'Rahul Kumar', bed:'12-A', hr:118, spo2:94, temp:38.9, status:'critical', age:48, sex:'M' },
+  { id:'PID-0031', name:'Priya Menon', bed:'07-B', hr:84, spo2:91, temp:37.2, status:'warning', age:35, sex:'F' },
+  { id:'PID-0019', name:'Anil Desai', bed:'03-A', hr:92, spo2:96, temp:37.8, status:'warning', age:62, sex:'M' },
+  { id:'PID-0058', name:'Sunita Rao', bed:'15-C', hr:78, spo2:97, temp:38.9, status:'warning', age:55, sex:'F' },
+  { id:'PID-0011', name:'Meena Shah', bed:'02-B', hr:72, spo2:98, temp:36.8, status:'normal', age:42, sex:'F' },
+  { id:'PID-0025', name:'Vikram Nair', bed:'09-A', hr:68, spo2:99, temp:36.5, status:'normal', age:38, sex:'M' },
+  { id:'PID-0063', name:'Deepa Reddy', bed:'11-A', hr:76, spo2:97, temp:37.0, status:'normal', age:29, sex:'F' },
+  { id:'PID-0037', name:'Rajan Iyer', bed:'04-B', hr:82, spo2:96, temp:37.3, status:'normal', age:67, sex:'M' },
+  { id:'PID-0050', name:'Kamala Patel', bed:'06-C', hr:74, spo2:98, temp:36.9, status:'normal', age:52, sex:'F' },
+  { id:'PID-0044', name:'Suresh Bose', bed:'08-A', hr:88, spo2:95, temp:37.6, status:'normal', age:44, sex:'M' },
+  { id:'PID-0073', name:'Anita Sharma', bed:'13-B', hr:71, spo2:99, temp:36.7, status:'normal', age:33, sex:'F' },
+  { id:'PID-0029', name:'Mohammed Khan', bed:'05-A', hr:79, spo2:97, temp:37.1, status:'normal', age:57, sex:'M' },
+];
+
+const devices = [
+  { id:'SPD-W-0042', patient:'Rahul Kumar', battery:45, status:'online', lastSync:'2s ago', signal:'Strong' },
+  { id:'SPD-W-0031', patient:'Priya Menon', battery:82, status:'online', lastSync:'3s ago', signal:'Strong' },
+  { id:'SPD-W-0019', patient:'Anil Desai', battery:67, status:'online', lastSync:'1s ago', signal:'Good' },
+  { id:'SPD-W-0058', patient:'Sunita Rao', battery:91, status:'online', lastSync:'2s ago', signal:'Strong' },
+  { id:'SPD-W-0011', patient:'Meena Shah', battery:5, status:'offline', lastSync:'1h ago', signal:'Lost' },
+  { id:'SPD-W-0007', patient:'Vikram Nair', battery:12, status:'online', lastSync:'4s ago', signal:'Good' },
+  { id:'SPD-W-0063', patient:'Deepa Reddy', battery:78, status:'online', lastSync:'2s ago', signal:'Strong' },
+  { id:'SPD-W-0037', patient:'Rajan Iyer', battery:55, status:'online', lastSync:'3s ago', signal:'Good' },
+];
+
+// ── RENDER PATIENTS ──
+function renderPatients() {
+  const grid = document.getElementById('patientGrid');
+  grid.innerHTML = patients.map(p => {
+    const cls = p.status;
+    const hrAlert = p.hr > 100 || p.hr < 50;
+    const spo2Alert = p.spo2 < 95;
+    const tempAlert = p.temp > 38.5;
+    return `<div class="patient-card ${cls}" onclick="navTo('patients')">
+      <div class="card-header">
+        <div class="patient-info"><h3>${p.name}</h3><div class="patient-meta">${p.id} · Bed ${p.bed} · ${p.age}y ${p.sex}</div></div>
+        <span class="status-badge status-${cls}">${cls.toUpperCase()}</span>
+      </div>
+      <div class="vitals-row">
+        <div class="vital hr ${hrAlert?'alert':''}">
+          <div class="vital-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+          <div class="vital-val">${p.hr}</div>
+          <div class="vital-unit">bpm</div>
+          <div class="vital-label">Heart Rate</div>
+        </div>
+        <div class="vital spo2 ${spo2Alert?'alert':''}">
+          <div class="vital-icon"><i class="fa-solid fa-lungs"></i></div>
+          <div class="vital-val">${p.spo2}%</div>
+          <div class="vital-unit">%</div>
+          <div class="vital-label">SpO₂</div>
+        </div>
+        <div class="vital temp ${tempAlert?'alert':''}">
+          <div class="vital-icon"><i class="fa-solid fa-temperature-half"></i></div>
+          <div class="vital-val">${p.temp}°</div>
+          <div class="vital-unit">°C</div>
+          <div class="vital-label">Temp</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="last-updated"><i class="fa-solid fa-rotate"></i> Updated 2s ago</span>
+        <div class="battery-mini"><i class="fa-solid fa-battery-three-quarters"></i> 72%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER DEVICES ──
+function renderDevices() {
+  const grid = document.getElementById('devicesGrid');
+  grid.innerHTML = devices.map(d => {
+    const batClass = d.battery < 20 ? 'low' : d.battery < 50 ? 'mid' : 'high';
+    return `<div class="device-card">
+      <div class="device-card-header">
+        <div class="device-icon-wrap"><i class="fa-solid fa-watch" style="font-size:18px"></i></div>
+        <div class="online-dot ${d.status}"></div>
+      </div>
+      <div class="device-name">${d.id}</div>
+      <div class="device-id">Patient: ${d.patient}</div>
+      <div class="device-details" style="margin-top:14px">
+        <div class="device-detail-row"><span>Status</span><span style="color:${d.status==='online'?'var(--green)':'var(--text3)'};font-weight:700">${d.status==='online'?'● Online':'● Offline'}</span></div>
+        <div class="device-detail-row"><span>Battery</span>
+          <div class="battery-indicator"><div class="bat-track"><div class="bat-fill ${batClass}" style="width:${d.battery}%"></div></div><b style="font-size:12px">${d.battery}%</b></div>
+        </div>
+        <div class="device-detail-row"><span>Last Sync</span><span style="font-weight:600">${d.lastSync}</span></div>
+        <div class="device-detail-row"><span>Signal</span><span style="font-weight:600;color:${d.signal==='Strong'?'var(--green)':d.signal==='Good'?'var(--yellow)':'var(--red)'}">${d.signal}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CHARTS ──
+let chartsInitialized = false;
+function initCharts() {
+  if (chartsInitialized) return;
+  chartsInitialized = true;
+  const labels = ['14:00','14:05','14:10','14:15','14:20','14:25','14:30'];
+  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+  Chart.defaults.color = '#718096';
+
+  // HR Chart
+  new Chart(document.getElementById('hrChart'), { type:'line', data:{ labels, datasets:[{ label:'HR', data:[95,98,102,110,108,115,118], borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', tension:0.4, fill:true, pointRadius:3, pointBackgroundColor:'#ef4444' }] }, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{min:80,max:130,grid:{color:'rgba(0,0,0,0.04)'}} } } });
+  // SpO2 Chart
+  new Chart(document.getElementById('spo2Chart'), { type:'line', data:{ labels, datasets:[{ label:'SpO₂', data:[97,96,96,95,94,94,94], borderColor:'#0891b2', backgroundColor:'rgba(8,145,178,0.1)', tension:0.4, fill:true, pointRadius:3, pointBackgroundColor:'#0891b2' }] }, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{min:85,max:100,grid:{color:'rgba(0,0,0,0.04)'}} } } });
+  // Temp Chart
+  new Chart(document.getElementById('tempChart'), { type:'line', data:{ labels, datasets:[{ label:'Temp', data:[37.5,37.8,38.0,38.2,38.5,38.7,38.9], borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', tension:0.4, fill:true, pointRadius:3, pointBackgroundColor:'#f59e0b' }] }, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{min:36,max:40,grid:{color:'rgba(0,0,0,0.04)'}} } } });
+
+  // Response chart
+  new Chart(document.getElementById('responseChart'), { type:'bar', data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{ data:[2.1,1.8,3.2,2.0,1.5,2.8,2.2], backgroundColor:'rgba(8,145,178,0.2)', borderColor:'var(--primary)', borderWidth:2, borderRadius:4 }] }, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{title:{display:true,text:'min'}} } } });
+}
+
+function initAnalyticsCharts() {
+  const labels24 = Array.from({length:24},(_,i)=>`${i}:00`);
+  const randArr = (min,max,n=24) => Array.from({length:n},()=>+(Math.random()*(max-min)+min).toFixed(1));
+
+  // Big HR trends
+  const hrCtx = document.getElementById('analyticsHR');
+  if (hrCtx && !hrCtx._chartInit) {
+    hrCtx._chartInit = true;
+    new Chart(hrCtx, { type:'line', data:{ labels:labels24, datasets:[
+      { label:'Avg HR', data:randArr(68,95), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.05)', tension:0.4, fill:true, pointRadius:0 },
+      { label:'Max HR', data:randArr(90,130), borderColor:'rgba(239,68,68,0.4)', tension:0.4, pointRadius:0, borderDash:[4,4] }
+    ]}, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'top'}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(0,0,0,0.04)'}} } } });
+  }
+
+  // SPO2 distribution
+  const spo2Ctx = document.getElementById('analyticsSPO2');
+  if (spo2Ctx && !spo2Ctx._chartInit) {
+    spo2Ctx._chartInit = true;
+    new Chart(spo2Ctx, { type:'bar', data:{ labels:['<90%','90-93%','94-95%','96-97%','98-99%','100%'], datasets:[{ data:[1,2,3,8,7,3], backgroundColor:['#ef4444','#f59e0b','#f59e0b','#10b981','#0891b2','#0d9488'], borderRadius:6 }]}, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(0,0,0,0.04)'}} } } });
+  }
+
+  // Status pie
+  const statusCtx = document.getElementById('analyticsStatus');
+  if (statusCtx && !statusCtx._chartInit) {
+    statusCtx._chartInit = true;
+    new Chart(statusCtx, { type:'doughnut', data:{ labels:['Normal','Warning','Critical'], datasets:[{ data:[18,3,3], backgroundColor:['#10b981','#f59e0b','#ef4444'], borderWidth:0, hoverOffset:8 }]}, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'bottom'}} } });
+  }
+
+  // Alerts by hour
+  const alertCtx = document.getElementById('analyticsAlerts');
+  if (alertCtx && !alertCtx._chartInit) {
+    alertCtx._chartInit = true;
+    new Chart(alertCtx, { type:'bar', data:{ labels:labels24, datasets:[{ data:randArr(0,5).map(Math.round), backgroundColor:'rgba(239,68,68,0.2)', borderColor:'#ef4444', borderWidth:2, borderRadius:4 }]}, options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(0,0,0,0.04)'}} } } });
+  }
+}
+
+// ── NAVIGATION ──
+let currentPage = 'dashboard';
+function navTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(page)) n.classList.add('active');
+  });
+  if (page === 'patients') setTimeout(initCharts, 100);
+  if (page === 'analytics') setTimeout(initAnalyticsCharts, 100);
+  currentPage = page;
+  window.scrollTo(0, 0);
+}
+
+function goToApp() {
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appShell').classList.add('active');
+  renderPatients();
+  renderDevices();
+  showToast('👋 Welcome, Dr. Sharma');
+}
+
+function logout() {
+  document.getElementById('appShell').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+}
+
+let selectedRole = 'Doctor';
+function selectRole(el, role) {
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  selectedRole = role;
+}
+
+function setFilter(btn) {
+  btn.closest('.analytics-filters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Live vitals simulation
+function simulateVitals() {
+  patients.forEach(p => {
+    p.hr = Math.max(50, Math.min(140, p.hr + (Math.random()-0.5)*3));
+    p.spo2 = Math.max(85, Math.min(100, p.spo2 + (Math.random()-0.5)*0.5));
+    p.temp = Math.max(35, Math.min(41, p.temp + (Math.random()-0.5)*0.1));
+    p.hr = +p.hr.toFixed(0);
+    p.spo2 = +p.spo2.toFixed(1);
+    p.temp = +p.temp.toFixed(1);
+  });
+  if (currentPage === 'dashboard') renderPatients();
+}
+setInterval(simulateVitals, 3000);
+</script>
+</body>
+</html>
